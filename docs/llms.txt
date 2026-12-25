@@ -1,0 +1,47 @@
+# grove
+
+> Status, diffs and logs across every git repository under one directory.
+
+`git` answers questions about one repository at a time. In a directory holding twenty clones, the useful questions — which have uncommitted work, what branch is each on, what did I touch today — have no answer at all. grove answers them, across all of them at once.
+
+## Install
+
+```
+curl -LsSf https://grove.aymenkrifa.com/install.sh | sh
+```
+
+Fetches the right binaries for your machine, verifies them against the published checksum, and drops both `grove` and `git-grove` in `~/.local/bin`. Also installable with Go: `go install github.com/aymenkrifa/grove/...@latest`. Linux and macOS only — no Windows binaries are shipped.
+
+## Usage
+
+```
+grove status                  # every repository under the current root (alias: st)
+grove status -d               # only what needs attention
+grove list                    # every repository grove can see (alias: ls)
+grove branch                  # who is on which branch (alias: br)
+grove diff [repo]             # diffstat, or the full diff for one repository
+grove fetch                   # refresh divergence numbers, concurrently
+grove log --since yesterday   # commits across every repository, merged
+grove exec -- git log -1 --oneline
+```
+
+A selector narrows any command: a group name, a path, or a unique substring — an ambiguous one lists the candidates instead of guessing. Most commands take `--json` for scripting.
+
+## Configuration
+
+None required — run it anywhere and grove reports on the git repositories beneath the current directory (3 levels deep, by default). `grove init .` marks a directory as a grove and writes a `.grove.toml` you can edit for depth, ignore patterns and display defaults. For more than one workspace, `~/.config/grove/config.toml` holds several named roots, switched with `grove -w <name>`.
+
+## Making `git status` do it
+
+- `git grove status` — works as a native git subcommand as soon as `git-grove` is on `PATH`, no shell changes needed
+- `eval "$(grove shell-init zsh)"` (bash or fish too) — makes plain `git status`/`diff`/`fetch`/`log`/`branch` route to grove automatically when run outside any single git repo but inside a configured grove; everywhere else `git` is untouched, and it always prints the grove command it runs
+
+## What grove will not do
+
+grove never changes a working tree — no `pull`, `push`, `checkout` or `commit`. `fetch` is the only network command it runs, and it touches no files. Anything that mutates goes through `grove exec`, where you type the command yourself and grove only fans it out across repositories.
+
+## Links
+
+- Docs: https://grove.aymenkrifa.com
+- GitHub: https://github.com/aymenkrifa/grove
+- Author: https://aymenkrifa.com
